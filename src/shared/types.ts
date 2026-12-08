@@ -3,6 +3,7 @@
 import type { PiProviderId } from "../agent-pi/providers.js";
 
 export type { PiProviderId };
+import type { SeenNotes } from "./release-notes.js";
 
 export type EngineId = "claude" | "codex" | "grok" | "pi";
 
@@ -102,4 +103,6 @@ export interface Settings {
 	theme?: "auto" | "light" | "dark";
 	/** extra names of other tenders to look for in finished documents */
 	foreignTerms?: string[];
+	/** the "Kas jauns" notes already shown, so the window after an update shows only what is new */
+	whatsNewSeen?: SeenNotes;
 }

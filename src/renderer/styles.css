@@ -328,3 +328,23 @@ mark { background: color-mix(in srgb, var(--warning) 40%, transparent); color: i
 @keyframes tx-caret { to { opacity: 0; } }
 @keyframes tx-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tx, .tx-tool::after, .tx-think::after, .tx-think .tx-ic, .tx-think .tx-words, .dots i, .tx-answer::after, .tx-answer > :last-child::after { animation: none !important; } .tx-think.writing .tx-words { color: var(--k); background: none; } .log { scroll-behavior: auto; } }
+
+/* Kas jauns: Settings tab and the window after an update */
+.tabs { align-self: flex-start; }
+.releases { display: flex; flex-direction: column; gap: 14px; }
+.release h3 { font-size: 13px; font-weight: 600; margin: 0 0 4px; display: flex; gap: 8px; align-items: baseline; }
+.release-group { margin: 4px 0 0; }
+.release-kind { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); }
+.release-kind.kind-new { color: var(--good); }
+.release-kind.kind-fixed { color: var(--accent); }
+.release-kind.kind-removed { color: var(--critical); }
+.release ul, .commits ul { margin: 2px 0 0; padding-left: 18px; line-height: 1.5; }
+.commits summary { cursor: pointer; color: var(--ink-2); }
+.commits li { font-size: 12px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(10, 14, 20, 0.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; width: min(640px, 92vw); max-height: 82vh; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
+.modal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 16px 8px; }
+.modal-head h2 { font-size: 16px; margin: 0; }
+.modal-body { padding: 4px 16px 12px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.modal-foot { padding: 10px 16px; border-top: 1px solid var(--line); }
+.modal-foot .spacer { flex: 1; }
