@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { countdown, parseDeadline } from "../shared/format";
 import { STEPS, type StepId } from "../shared/state";
+import { markSeen, whatsNew, type WhatsNew } from "../shared/release-notes";
 import type { Project } from "../shared/types";
 import { api, errorText, type StateBundle } from "./api";
+import { BUILD } from "./build-info";
 import { Chat } from "./screens/Chat";
 import { Aizpildit } from "./screens/Aizpildit";
 import { Pieradijumi } from "./screens/Pieradijumi";
@@ -15,14 +17,15 @@ import { Versija } from "./screens/Versija";
 import { FirstRun } from "./screens/FirstRun";
 import { Konkursi } from "./screens/Konkursi";
 import { NewProject } from "./screens/NewProject";
-import { SettingsScreen } from "./screens/Settings";
+import { SettingsScreen, type SettingsTab } from "./screens/Settings";
+import { WhatsNewDialog } from "./screens/WhatsNew";
 import { Parbaude } from "./screens/Parbaude";
 import { Paraksti } from "./screens/Paraksti";
 import { Rezultats } from "./screens/Rezultats";
 import { ActivityPanel } from "./screens/ActivityPanel";
 import { Banner, StateIcon, ThemeSwitch } from "./ui";
 
-type View = { kind: "list" } | { kind: "new" } | { kind: "settings" } | { kind: "registers" } | { kind: "project"; id: string; step: StepId | "chat" };
+type View = { kind: "list" } | { kind: "new" } | { kind: "settings"; tab?: SettingsTab } | { kind: "registers" } | { kind: "project"; id: string; step: StepId | "chat" };
 
 export function App() {
 	const [projects, setProjects] = useState<Project[] | null>(null);
@@ -63,6 +66,33 @@ export function App() {
 		setFirstRunDone(true);
 	};
 
+	// "Kas jauns" once after an update: notes from CHANGELOG.md this person has not been shown yet.
+	const [news, setNews] = useState<WhatsNew | null>(null);
+	const newsChecked = useRef(false);
+	useEffect(() => {
+		if (projects === null || newsChecked.current) return;
+		newsChecked.current = true;
+		const check = async () => {
+			const s = await api.settings.get();
+			const n = whatsNew(BUILD, s.whatsNewSeen, projects.length > 0 || firstRunDone);
+			if (n) return setNews(n);
+			// nothing to show: remember this build anyway, so its notes do not pop up later
+			if (s.whatsNewSeen?.commit !== BUILD.commit) await api.settings.save({ whatsNewSeen: markSeen(BUILD, s.whatsNewSeen) });
+		};
+		check().catch(() => {
+			/* the notes are still in Iestatījumi → Kas jauns */
+		});
+	}, [projects, firstRunDone]);
+	const closeNews = useCallback(() => {
+		setNews(null);
+		api.settings
+			.get()
+			.then((s) => api.settings.save({ whatsNewSeen: markSeen(BUILD, s.whatsNewSeen) }))
+			.catch(() => {
+				/* shown again next start; harmless */
+			});
+	}, []);
+
 	const [now, setNow] = useState(() => new Date());
 	useEffect(() => {
 		const t = setInterval(() => setNow(new Date()), 60_000);
@@ -78,7 +108,7 @@ export function App() {
 		if (view.kind === "list") return <Konkursi onOpen={(id) => setView({ kind: "project", id, step: "dokumenti" })} onNew={() => setView({ kind: "new" })} />;
 		if (view.kind === "new")
 			return <NewProject onCreated={async (p) => (await loadProjects(), setView({ kind: "project", id: p.id, step: "dokumenti" }))} onCancel={() => setView({ kind: "list" })} />;
-		if (view.kind === "settings") return <SettingsScreen />;
+		if (view.kind === "settings") return <SettingsScreen key={view.tab ?? "main"} build={BUILD} initialTab={view.tab} />;
 		if (view.kind === "registers") return <Registri />;
 		if (!project) return <div className="screen"><Banner kind="critical">Konkurss nav atrasts.</Banner></div>;
 		if (!bundle) return <div className="screen">{error ? <Banner kind="critical">{error}</Banner> : "Ielādē…"}</div>;
@@ -140,6 +170,8 @@ export function App() {
 				<main className="main">{main()}</main>
 				<ActivityPanel projectId={project?.id ?? null} />
 			</div>
+
+			{news && <WhatsNewDialog info={BUILD} news={news} onClose={closeNews} onShowAll={() => (closeNews(), setView({ kind: "settings", tab: "whatsnew" }))} />}
 
 			<footer className="statusbar">
 				<span>{error ? "⚠ kļūda" : "Gatavs ✓"}</span>

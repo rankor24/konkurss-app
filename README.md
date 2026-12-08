@@ -20,6 +20,17 @@ Dev helpers (make real model calls on your own account):
 node --import tsx scripts/engine-smoke.mts codex "E:\BV BIM\Paraugmodeli\<konkurss>\KONKURSS" "Izsauc list_files un pasaki failu skaitu."
 ```
 
+## Release notes
+
+`CHANGELOG.md` is the single source. Add a plain-Latvian line under `## [Unreleased]` with every user-facing change
+(groups: Jauns, Mainīts, Labots, Noņemts). Before a build you hand out, rename that heading to the new version with a date,
+put the same version in `package.json` (`npm version 0.3.0 --no-git-tag-version`) and add a fresh empty `## [Unreleased]`.
+`test/release-notes.test.tsx` fails when `package.json` has a version that `CHANGELOG.md` lacks.
+
+At build time `vite.config.ts` bundles the changelog, the version, the commit and the last 100 commits into the app
+(`virtual:build-info`, collected by `scripts/build-info.ts`). The app shows them in **Iestatījumi → Kas jauns**, and once,
+after an update, a window with only the notes that person has not seen yet. A build with new commits but no new notes opens no window.
+
 ## Layout
 
 ```
